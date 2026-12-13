@@ -1,0 +1,1 @@
+{"name":"PixeloramaMCP","display_name":"Pixelorama MCP","description":"Local animation and pixel editing bridge for MCP","version":"1.0.0","author":"Codex","license":"MIT","supported_api_versions":[10],"nodes":["Bridge.tscn"]}
