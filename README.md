@@ -1,30 +1,87 @@
 # Pixelorama MCP
 
-用自然语言操作 Pixelorama，逐帧绘制像素动画，导出透明 PNG 序列和精灵图。这个社区扩展通过本机文件连接 MCP 客户端与编辑器，无需开放端口。
+用 Codex 操作 Pixelorama，逐帧绘制像素动画，导出透明 PNG 序列和精灵图。这个社区扩展通过本机文件与 MCP 服务端通信，无需开放网络端口。
 
-![用 MCP 绘制的六帧弹跳动画](docs/bounce.gif)
+**[v1.0.0 正式版](https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0)** · [下载 PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) · [下载 server.py](https://raw.githubusercontent.com/yixi0721/pixelorama-mcp/v1.0.0/server.py)
 
-已在 Windows 11、Pixelorama 1.2.4 stable（扩展 API 10）、Python 3.12 和 Codex 上验证。服务端仅使用 Python 标准库。
+![通过 MCP 在 Pixelorama 中绘制的六帧弹跳动画](docs/bounce.gif)
 
 ## 安装
 
-1. 保存工程并退出 Pixelorama。在 Windows PowerShell 中运行以下命令。需要 Git、Python 3.12 和 Codex CLI。
-2. 启动 Pixelorama，在首选项的扩展页启用 **Pixelorama MCP**。如果安装前已打开 Codex，请在新会话里检查工具。
-3. 让 Codex 调用 `pixelorama_status`。返回当前项目名称、画布大小和帧数即表示连接成功。
+已在 Windows 11、Pixelorama 1.2.4 stable（扩展 API 10）、Python 3.12 和 Codex 上验证。按下面的步骤安装无需 Git，也无需运行 `pip install`。
+
+**首次安装需要两个文件。** Release 附件只包含编辑器扩展，Codex 还需要同版本的 Python 服务端。
+
+| 文件 | 用途 | 保存位置 |
+| --- | --- | --- |
+| [PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) | Pixelorama 启动时加载 | `%APPDATA%\pixelorama\extensions\` |
+| [server.py](https://raw.githubusercontent.com/yixi0721/pixelorama-mcp/v1.0.0/server.py) | Codex 自动启动的 MCP 服务端 | 本文使用 `%USERPROFILE%\pixelorama-mcp\` |
+
+### 1. 安装并启用 Pixelorama 扩展
+
+1. 保存工程，退出所有 Pixelorama 窗口。
+2. 按 `Win + R`，输入 `%APPDATA%\pixelorama` 并回车。打开 `extensions` 文件夹，如果没有就新建一个。
+3. 把 `PixeloramaMCP.zip` 放进该文件夹。**保留原文件名，不要解压**。如果浏览器添加了 `(1)`，请先去掉这个后缀。
+4. 启动 Pixelorama，打开 **编辑 → 首选项 → 扩展**。选中 **Pixelorama MCP**，点击 **启用** 并确认。若按钮已显示“禁用”，说明扩展已开启。
+5. 保持 Pixelorama 运行，打开或新建一张画布。
+
+### 2. 保存 Codex 服务端
+
+按 `Win + R`，输入 `%USERPROFILE%` 并回车。新建 `pixelorama-mcp` 文件夹，把上表中的 `server.py` 保存到里面。若浏览器直接显示源码，按 `Ctrl + S` 另存为 `server.py`，检查文件名没有多出 `.txt` 后缀。
+
+请保留这个文件。Codex 每次连接时都会用 Python 启动它，无需双击或手动运行。
+
+### 3. 配置 Codex
+
+下面两种方式任选一种。如果已经注册过 `pixelorama`，先核对现有路径，避免重复配置。
+
+#### 方式 A · 使用 Codex CLI
+
+在 PowerShell 中检查 Python 和 Codex CLI 是否可用。
 
 ```powershell
-git clone https://github.com/yixi0721/pixelorama-mcp.git
-Set-Location pixelorama-mcp
-$extensions = Join-Path $env:APPDATA 'pixelorama\extensions'
-New-Item -ItemType Directory -Force -Path $extensions | Out-Null
-Copy-Item -LiteralPath .\PixeloramaMCP.zip -Destination $extensions
-$python = (Get-Command python.exe).Source
-$server = (Resolve-Path .\server.py).Path
+python.exe --version
+codex --version
+```
+
+确认两个命令均能显示版本后，在同一个 PowerShell 窗口运行以下命令。若把 `server.py` 放在了别处，请修改第一行。
+
+```powershell
+$server = Join-Path $HOME 'pixelorama-mcp\server.py'
+if (-not (Test-Path -LiteralPath $server -PathType Leaf)) { throw "找不到 $server" }
+$python = (python.exe -c "import sys; print(sys.executable)")
+if (-not $python) { throw "请检查 Python 安装路径" }
 codex mcp add pixelorama -- $python -I $server
 codex mcp get pixelorama
 ```
 
-请保留仓库目录。其他支持 stdio 的 MCP 客户端可将命令设为 Python 可执行文件的绝对路径，参数依次填写 `-I` 和 `server.py` 的绝对路径。
+输出应包含 `enabled: true`、`transport: stdio`，以及指向 `server.py` 的完整路径。若 PowerShell 阻止运行 `codex.ps1`，可将命令中的 `codex` 换成 `codex.cmd`。
+
+#### 方式 B · 手动编辑 Codex 配置文件
+
+如果只使用 Codex 桌面端，可以直接编辑 `%USERPROFILE%\.codex\config.toml`。保留原有配置，在文件末尾添加以下内容。若已有同名配置段，更新该段即可。
+
+```toml
+[mcp_servers.pixelorama]
+command = 'C:\Python312\python.exe'
+args = ['-I', 'C:\Users\YourName\pixelorama-mcp\server.py']
+```
+
+**把两个示例路径替换为本机的绝对路径**，保留单引号。可在 PowerShell 运行 `py -3.12 -c "import sys; print(sys.executable)"` 查找 Python 3.12，或直接使用已安装的 `python.exe` 完整路径。
+
+### 4. 验证连接和操作
+
+打开新的 Codex 会话，发送下面这句话。如果工具还没出现，保存当前工作后重启 Codex 再试。
+
+> 请调用 pixelorama_status，告诉我当前项目名、画布尺寸、图层数和帧数，不要修改画布。
+
+核对返回值与 Pixelorama 当前项目是否一致。`codex mcp get` 只能确认注册信息，能读到当前画布才表示连接成功。
+
+如需验证写入，可以再发送下面这句话。它会创建独立的测试项目。
+
+> 用 Pixelorama MCP 新建一个名为 MCP Test 的 16×16 透明项目，在 (4, 4) 画一个红色像素，用 pixelorama_read_pixel 读回颜色，再用 pixelorama_preview 显示预览。保留原项目。
+
+预期会出现新标签页，读回的 RGBA 值为 `ff0000ff`。
 
 ## 日常使用
 
@@ -51,9 +108,21 @@ draw 的 rects 示例为 `[{"x":2,"y":1,"w":3,"h":2,"color":"FF8040FF"},{"x":3,"
 
 ## 排查与卸载
 
-若没有连接，确认使用已启用扩展的窗口。安装前启动的旧窗口可能在退出时写回旧首选项。若重启后禁用，在扩展页重新勾选。卸载时执行 `codex mcp remove pixelorama`，再用编辑器扩展管理页禁用并卸载。修改 src 后运行 `python build.py` 可重建扩展包。
+| 现象 | 处理方法 |
+| --- | --- |
+| 扩展列表里没有 Pixelorama MCP | 检查文件位置和文件名，应为 `%APPDATA%\pixelorama\extensions\PixeloramaMCP.zip`。退出所有 Pixelorama 窗口后重新打开。 |
+| Codex 中看不到工具 | 检查配置中 Python 与 `server.py` 的绝对路径。若使用 CLI，运行 `codex mcp get pixelorama` 确认已启用。 |
+| 提示 `Open Pixelorama with PixeloramaMCP enabled` | 启动 Pixelorama，确认扩展已启用，等待几秒后重试。 |
+| 提示 `Choose a running Pixelorama PID` | 有多个实例运行。让 Codex 使用提示中的目标进程编号作为 `pid` 再调用 `pixelorama_status`。 |
+| 切换标签后提示项目已改变 | 重新调用 `pixelorama_status`，确认目标项目后再操作。 |
 
-桥接目录仅供本机可信账户使用，同一账户下有写权限的程序也能发起操作。没有远程执行脚本或指定任意写入路径的工具。
+卸载时运行 `codex mcp remove pixelorama`，或从配置文件移除对应的 `[mcp_servers.pixelorama]` 段。然后在 Pixelorama 的扩展页禁用并卸载插件。
+
+桥接目录仅适合可信的本机账户使用。对该目录有写权限的程序也能发起操作。服务端没有远程执行脚本或指定任意写入路径的工具。
+
+## 从源码构建
+
+在仓库根目录运行 `python build.py` 即可重新生成 `PixeloramaMCP.zip`。其他支持 stdio 的 MCP 客户端可将命令设为 Python 可执行文件的绝对路径，参数依次填写 `-I` 和 `server.py` 的绝对路径。
 
 ## License
 
