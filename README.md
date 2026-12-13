@@ -2,15 +2,37 @@
 
 用 Codex 操作 Pixelorama，逐帧绘制像素动画，导出透明 PNG 序列和精灵图。这个社区扩展通过本机文件与 MCP 服务端通信，无需开放网络端口。
 
-**[v1.0.0 正式版](https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0)** · [下载 PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) · [下载 server.py](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/server.py)
-
-![通过 MCP 在 Pixelorama 中绘制的六帧弹跳动画](docs/bounce.gif)
-
 ## 安装
 
-已在 Windows 11、Pixelorama 1.2.4 stable（扩展 API 10）、Python 3.12 和 Codex 上验证。按下面的步骤安装无需 Git，也无需运行 `pip install`。
+**推荐用 Codex 安装。** 在 Windows 上准备好 **Pixelorama 1.2.4** 和 **Codex**。保存工程并退出 Pixelorama，然后把下面整段复制给 Codex。无需提前下载附件或打开 PowerShell。
 
-**首次安装需要两个文件。** 请从同一个 Release 下载下表中的两个附件，分别用于 Pixelorama 和 Codex。
+```text
+请在我的 Windows 电脑上安装并测试 Pixelorama MCP v1.0.0。
+发布页 https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0
+
+先检查 Pixelorama、Python 3.12 和已有的 pixelorama MCP 配置，优先复用已有安装。
+从该 Release 下载 PixeloramaMCP.zip 和 server.py，按发布页的 SHA-256 校验两个文件。
+将 ZIP 原名放入 %APPDATA%\pixelorama\extensions，不要解压。启动 Pixelorama 并启用扩展。
+把 server.py 放在固定的用户目录，用 Python 绝对路径和参数 -I、server.py 的绝对路径，
+将它注册为 Codex 的 stdio MCP 服务 pixelorama。保留其他配置，不要重复注册。
+
+请实际调用 pixelorama_status 读取画布，再新建独立的 16×16 测试项目，
+在 (4, 4) 画一个红色像素，用 pixelorama_read_pixel 回读并用 pixelorama_preview 展示结果。
+不要改动原项目。告诉我安装路径和实测结果。若需要我确认启用扩展或重开会话，请说明具体步骤。
+```
+
+**怎样确认安装成功？** Pixelorama 会出现一个新的测试标签页，Codex 能显示预览并读回红色像素 `ff0000ff`。如果需要新开 Codex 会话，保持 Pixelorama 运行，在新会话里发送下面这句话。
+
+> 请调用 pixelorama_status 检查连接。如果还没做绘制测试，请在独立的 16×16 新项目中画一个红色像素，回读颜色并显示预览。
+
+[v1.0.0 Release](https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0) · [下载 PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) · [下载 server.py](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/server.py)
+
+<details>
+<summary>手动安装与配置（可选）</summary>
+
+以下步骤已在 Windows 11、Pixelorama 1.2.4 stable（扩展 API 10）、Python 3.12 和 Codex 上验证。无需 Git 或第三方 Python 包。
+
+**首次安装需要两个文件。** 请从 [v1.0.0 Release](https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0) 下载下表中的两个附件，分别用于 Pixelorama 和 Codex。
 
 | 文件 | 用途 | 保存位置 |
 | --- | --- | --- |
@@ -83,7 +105,11 @@ args = ['-I', 'C:\Users\YourName\pixelorama-mcp\server.py']
 
 预期会出现新标签页，读回的 RGBA 值为 `ff0000ff`。
 
+</details>
+
 ## 日常使用
+
+![通过 MCP 在 Pixelorama 中绘制的六帧弹跳动画](docs/bounce.gif)
 
 先打开 Pixelorama，再让 Codex “用 pixelorama_status 检查当前项目，另建 32×32、8 FPS 的动画，画好后导出透明序列帧和精灵图”。项目仍需在编辑器里用 Ctrl+Shift+S 或文件菜单另存为 .pxo，保留可编辑图层。导出 PNG 不会保存工程。
 
