@@ -2,7 +2,7 @@
 
 用 Codex 操作 Pixelorama，逐帧绘制像素动画，导出透明 PNG 序列和精灵图。这个社区扩展通过本机文件与 MCP 服务端通信，无需开放网络端口。
 
-**[v1.0.0 正式版](https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0)** · [下载 PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) · [下载 server.py](https://raw.githubusercontent.com/yixi0721/pixelorama-mcp/v1.0.0/server.py)
+**[v1.0.0 正式版](https://github.com/yixi0721/pixelorama-mcp/releases/tag/v1.0.0)** · [下载 PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) · [下载 server.py](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/server.py)
 
 ![通过 MCP 在 Pixelorama 中绘制的六帧弹跳动画](docs/bounce.gif)
 
@@ -10,12 +10,12 @@
 
 已在 Windows 11、Pixelorama 1.2.4 stable（扩展 API 10）、Python 3.12 和 Codex 上验证。按下面的步骤安装无需 Git，也无需运行 `pip install`。
 
-**首次安装需要两个文件。** Release 附件只包含编辑器扩展，Codex 还需要同版本的 Python 服务端。
+**首次安装需要两个文件。** 请从同一个 Release 下载下表中的两个附件，分别用于 Pixelorama 和 Codex。
 
 | 文件 | 用途 | 保存位置 |
 | --- | --- | --- |
 | [PixeloramaMCP.zip](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/PixeloramaMCP.zip) | Pixelorama 启动时加载 | `%APPDATA%\pixelorama\extensions\` |
-| [server.py](https://raw.githubusercontent.com/yixi0721/pixelorama-mcp/v1.0.0/server.py) | Codex 自动启动的 MCP 服务端 | 本文使用 `%USERPROFILE%\pixelorama-mcp\` |
+| [server.py](https://github.com/yixi0721/pixelorama-mcp/releases/download/v1.0.0/server.py) | Codex 自动启动的 MCP 服务端 | 本文使用 `%USERPROFILE%\pixelorama-mcp\` |
 
 ### 1. 安装并启用 Pixelorama 扩展
 
@@ -27,7 +27,7 @@
 
 ### 2. 保存 Codex 服务端
 
-按 `Win + R`，输入 `%USERPROFILE%` 并回车。新建 `pixelorama-mcp` 文件夹，把上表中的 `server.py` 保存到里面。若浏览器直接显示源码，按 `Ctrl + S` 另存为 `server.py`，检查文件名没有多出 `.txt` 后缀。
+按 `Win + R`，输入 `%USERPROFILE%` 并回车。新建 `pixelorama-mcp` 文件夹，将下载的 `server.py` 移到这个文件夹中，保留原文件名。
 
 请保留这个文件。Codex 每次连接时都会用 Python 启动它，无需双击或手动运行。
 
